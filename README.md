@@ -25,20 +25,22 @@ Requested in [IJPL-43733](https://youtrack.jetbrains.com/issue/IJPL-43733) ("Pro
 
 ## Install
 
-[JetBrains Marketplace](https://plugins.jetbrains.com/plugin/37117-project-window-tabs) (public after JetBrains review), or download the jar from [Releases](https://github.com/seunggabi/jetbrains-window-tabs/releases/latest) and use *Settings → Plugins → ⚙ → Install Plugin from Disk*. IDE 2025.3 or later.
+[JetBrains Marketplace](https://plugins.jetbrains.com/plugin/37117-project-window-tabs) (public after JetBrains review), or download the zip from [Releases](https://github.com/seunggabi/jetbrains-window-tabs/releases/latest) and use *Settings → Plugins → ⚙ → Install Plugin from Disk*. IDE 2026.3 or later.
 
 ## Build
 
-No Gradle: `build.sh` compiles with `javac` against an installed IntelliJ.
+Gradle with the [IntelliJ Platform Gradle Plugin](https://plugins.jetbrains.com/docs/intellij/tools-intellij-platform-gradle-plugin.html); needs JDK 25 (a toolchain is fetched if missing).
 
 ```bash
-./build.sh           # dist/window-tabs-<version>.jar
-./build.sh test      # label parser + real-window checks (DragCheck moves the mouse for a few seconds)
-./build.sh demo      # two plain windows stacked by the same code, to try by hand
-./build.sh install   # copy into the IDE plugins folder (Windows), then restart the IDE
+./gradlew buildPlugin   # build/distributions/window-tabs-<version>.zip
+./gradlew test          # label parser
+./gradlew syncCheck     # real windows stay stacked
+./gradlew dragCheck     # drags a real window (moves the mouse for a few seconds)
+./gradlew stackDemo     # two plain windows stacked by the same code, to try by hand
+./gradlew runIde        # a sandbox IDE with the plugin installed
 ```
 
-CI builds against IntelliJ 2025.3 and makes a GitHub release when the version in `plugin.xml` is new.
+The version is `pluginVersion` in `gradle.properties`. CI builds against IntelliJ 2026.3 and makes a GitHub release when that version is new.
 
 ## License
 

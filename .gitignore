@@ -3,3 +3,8 @@ dist/
 .omc/
 .idea/
 *.iml
+
+.gradle/
+build/
+.intellijPlatform/
+.kotlin/

@@ -3,7 +3,6 @@ package seunggabi.windowtabs;
 import com.intellij.openapi.actionSystem.ActionUpdateThread;
 import com.intellij.openapi.actionSystem.AnActionEvent;
 import com.intellij.openapi.project.DumbAwareAction;
-import com.intellij.openapi.util.SystemInfo;
 import com.intellij.openapi.wm.WindowManager;
 
 import javax.swing.JFrame;
@@ -27,8 +26,8 @@ final class TabActions {
 
     @Override public void update(AnActionEvent e) {
       JFrame f = frame(e);
-      e.getPresentation().setVisible(!SystemInfo.isMac);
-      e.getPresentation().setEnabled(!SystemInfo.isMac && f != null && enabled(f));
+      e.getPresentation().setVisible(Toggle.active());
+      e.getPresentation().setEnabled( f != null && enabled(f));
     }
 
     @Override public ActionUpdateThread getActionUpdateThread() {

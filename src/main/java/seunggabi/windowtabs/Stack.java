@@ -1,6 +1,5 @@
 package seunggabi.windowtabs;
 
-import com.intellij.ide.impl.ProjectUtil;
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.application.ModalityState;
 import com.intellij.openapi.project.Project;
@@ -79,7 +78,7 @@ final class Stack {
     Project p = frames.get(target);
     if (p == null || p.isDisposed()) return;
     if (from != null && from != target) Sync.copy(from, target);
-    ProjectUtil.focusProjectWindow(p, true);
+    com.intellij.openapi.wm.IdeFocusManager.getInstance(p).requestFocus(target, true);
     target.toFront();
   }
 

@@ -1,9 +1,7 @@
 <idea-plugin require-restart="true">
   <id>seunggabi.window-tabs</id>
   <name>Project Window Tabs</name>
-  <version>0.2.0</version>
-  <vendor url="https://github.com/seunggabi/jetbrains-window-tabs">seunggabi</vendor>
-  <idea-version since-build="253"/>
+  <vendor url="https://github.com/jetbrains">JetBrains</vendor>
   <description><![CDATA[
     Project windows as tabs on Windows and Linux, like merged window tabs on macOS
     (<a href="https://youtrack.jetbrains.com/issue/IJPL-43733">IJPL-43733</a>).
@@ -23,6 +21,8 @@
   <depends>com.intellij.modules.platform</depends>
   <extensions defaultExtensionNs="com.intellij">
     <postStartupActivity implementation="seunggabi.windowtabs.Join"/>
+    <applicationConfigurable parentId="tools" id="windowtabs.settings" displayName="Project Window Tabs"
+                             instance="seunggabi.windowtabs.Settings"/>
   </extensions>
   <actions>
     <action id="WindowTabs.Strip" class="seunggabi.windowtabs.TabStrip" text="Project Window Tabs">
@@ -31,6 +31,10 @@
     <action id="WindowTabs.Stack" class="seunggabi.windowtabs.Toggle" text="Stack Project Windows"
             description="Keep every project window at the same place and size, like tabs">
       <add-to-group group-id="WindowMenu" anchor="first"/>
+    </action>
+    <action id="WindowTabs.OnMac" class="seunggabi.windowtabs.Toggle$OnMac" text="Enable Project Window Tabs on macOS (Local Debugging)"
+            description="Local debugging only: run the plugin on macOS, which has real window tabs and is otherwise left alone">
+      <add-to-group group-id="WindowMenu" anchor="after" relative-to-action="WindowTabs.Stack"/>
     </action>
     <group id="WindowTabs.Menu">
       <add-to-group group-id="WindowMenu" anchor="after" relative-to-action="WindowTabs.Stack"/>
