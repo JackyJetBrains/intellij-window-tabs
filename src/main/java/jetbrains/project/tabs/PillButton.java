@@ -1,5 +1,6 @@
-package seunggabi.windowtabs;
+package jetbrains.project.tabs;
 
+import com.intellij.icons.AllIcons;
 import com.intellij.ide.ui.UISettings;
 import com.intellij.openapi.util.SystemInfo;
 import com.intellij.ui.JBColor;
@@ -11,6 +12,7 @@ import com.intellij.util.ui.JBUI;
 import javax.swing.Icon;
 import javax.swing.JComponent;
 import javax.swing.SwingUtilities;
+import javax.swing.ToolTipManager;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FontMetrics;
@@ -23,6 +25,7 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.awt.event.MouseMotionAdapter;
 import java.awt.geom.Path2D;
 import java.awt.geom.RoundRectangle2D;
 import java.util.List;
@@ -38,6 +41,9 @@ public class PillButton extends JComponent {
   private static final float BORDER_SIZE = 1.5f;
   /** Space between the icon and the text (not in the platform class, which has no icon). */
   private static final int ICON_GAP = 6;
+  /** Space between the text and the close button, and right of the close button (not in the platform class). */
+  private static final int CLOSE_GAP = 4;
+  private static final int CLOSE_RIGHT = 8;
   /** MacUIUtil.USE_QUARTZ, which is not exported to plugins. */
   private static final boolean USE_QUARTZ = SystemInfo.isMac && Boolean.getBoolean("apple.awt.graphics.UseQuartz");
 
@@ -69,6 +75,10 @@ public class PillButton extends JComponent {
   /** Texts the button reserves width for in addition to {@link #text}, so that switching between them doesn't change the width. */
   private List<String> prototypeTexts = List.of();
   private boolean hovered;
+  /** Run by a left click on the close button at the right end; null for no close button. An addition to the platform class. */
+  private Runnable onClose;
+  private String closeToolTip;
+  private boolean closeHovered;
   private boolean mouseDown;
   private ColorState colorState = BLUE;
 
@@ -90,6 +100,7 @@ public class PillButton extends JComponent {
 
       @Override public void mouseExited(MouseEvent e) {
         hovered = false;
+        closeHovered = false;
         mouseDown = false;
         repaint();
       }
@@ -101,12 +112,53 @@ public class PillButton extends JComponent {
       @Override public void mouseReleased(MouseEvent e) {
         if (mouseDown) {
           mouseDown = false;
-          if (isEnabled() && SwingUtilities.isLeftMouseButton(e)) {
+          if (isEnabled() && SwingUtilities.isLeftMouseButton(e) && onClose != null && inClose(e.getX(), e.getY())) {
+            onClose.run();
+          } else if (isEnabled() && SwingUtilities.isLeftMouseButton(e)) {
             fireActionPerformed(new ActionEvent(PillButton.this, ActionEvent.ACTION_PERFORMED, null, e.getWhen(), e.getModifiersEx()));
           }
         }
       }
     });
+    addMouseMotionListener(new MouseMotionAdapter() {
+      @Override public void mouseMoved(MouseEvent e) {
+        boolean over = onClose != null && inClose(e.getX(), e.getY());
+        if (over != closeHovered) {
+          closeHovered = over;
+          repaint();
+        }
+      }
+    });
+  }
+
+  /** Shows a close button at the right end that runs {@code onClose} on a left click; null removes it. */
+  public void setOnClose(Runnable onClose, String toolTip) {
+    boolean changed = (this.onClose == null) != (onClose == null);
+    this.onClose = onClose;
+    this.closeToolTip = toolTip;
+    if (onClose != null) ToolTipManager.sharedInstance().registerComponent(this);
+    if (changed) {
+      revalidate();
+      repaint();
+    }
+  }
+
+  @Override public String getToolTipText(MouseEvent e) {
+    return onClose != null && closeToolTip != null && inClose(e.getX(), e.getY()) ? closeToolTip : super.getToolTipText(e);
+  }
+
+  private static Icon closeIcon(boolean hovered) {
+    return hovered ? AllIcons.Actions.CloseHovered : AllIcons.Actions.Close;
+  }
+
+  /** Left edge of the close button. */
+  private int closeX() {
+    return getWidth() - JBUI.scale(CLOSE_RIGHT) - closeIcon(false).getIconWidth();
+  }
+
+  /** Whether the point is on the close button: its icon and the gap around it, the full height. */
+  private boolean inClose(int x, int y) {
+    return x >= closeX() - JBUI.scale(CLOSE_GAP) && x < getWidth() && y >= 0 && y < getHeight();
   }
 
   public String getText() {
@@ -165,6 +217,7 @@ public class PillButton extends JComponent {
     if (!enabled) {
       // Disabled components don't receive mouseExited
       hovered = false;
+      closeHovered = false;
       mouseDown = false;
     }
   }
@@ -204,8 +257,14 @@ public class PillButton extends JComponent {
       Insets insets = JBUI.insets(TEXT_GAPS.getUnscaled());
       int iconWidth = icon == null ? 0 : icon.getIconWidth() + JBUI.scale(ICON_GAP);
       int textWidth = text == null ? 0 : getFontMetrics(getFont()).stringWidth(text);
+      // the close button takes the right end; icon and text share the rest
+      int contentWidth = onClose == null ? rect.width : closeX() - JBUI.scale(CLOSE_GAP) + insets.right;
+      if (onClose != null) {
+        Icon close = closeIcon(closeHovered);
+        close.paintIcon(this, g2, closeX(), (rect.height - close.getIconHeight()) / 2);
+      }
       // icon and text as one block, centered when the button is wider than the text asks for
-      int x = Math.max(insets.left, (rect.width - iconWidth - textWidth) / 2);
+      int x = Math.max(insets.left, (contentWidth - iconWidth - textWidth) / 2);
       if (icon != null) {
         icon.paintIcon(this, g2, x, (rect.height - icon.getIconHeight()) / 2);
         x += iconWidth;
@@ -235,7 +294,14 @@ public class PillButton extends JComponent {
       w += icon.getIconWidth() + JBUI.scale(ICON_GAP);
       h = Math.max(h, icon.getIconHeight());
     }
-    return new Dimension(w + insets.left + insets.right, h + insets.top + insets.bottom);
+    int right = insets.right;
+    if (onClose != null) {
+      Icon close = closeIcon(false);
+      // the close button replaces the right gap with its own, smaller one
+      right = JBUI.scale(CLOSE_GAP) + close.getIconWidth() + JBUI.scale(CLOSE_RIGHT);
+      h = Math.max(h, close.getIconHeight());
+    }
+    return new Dimension(w + insets.left + right, h + insets.top + insets.bottom);
   }
 
   private Dimension getTextDimension() {

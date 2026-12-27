@@ -1,4 +1,4 @@
-package seunggabi.windowtabs;
+package jetbrains.project.tabs;
 
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.application.ModalityState;
@@ -9,12 +9,14 @@ import com.intellij.util.ui.JBUI;
 import javax.swing.JFrame;
 import java.awt.Frame;
 import javax.swing.SwingUtilities;
+import javax.swing.Timer;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -33,6 +35,19 @@ final class Stack {
   /** Branch per project, read from disk on a pooled thread, never on the EDT. */
   private static final Map<Project, String> branches = new ConcurrentHashMap<>();
   private static long branchesRead;
+  /** When each window was last used, as a counter; a window not used yet has no entry. */
+  private static final Map<JFrame, Long> used = new HashMap<>();
+  private static long uses;
+  private static JFrame activated;
+  /** Windows also activates the windows Sync maximizes or restores, then the leading one again: only the last one counts. */
+  private static final Timer settle = new Timer(300, e -> {
+    if (activated != null) use(activated);
+    activated = null;
+  });
+
+  static {
+    settle.setRepeats(false);
+  }
 
   private Stack() {}
 
@@ -47,19 +62,42 @@ final class Stack {
       return;
     }
     Sync.attach(f, Stack::stacked);
+    if (f.isActive()) use(f);
     f.addWindowListener(new WindowAdapter() {
+      @Override public void windowActivated(WindowEvent e) {
+        activated = f;
+        settle.restart();
+      }
+
       @Override public void windowClosed(WindowEvent e) {
         Project gone = frames.remove(f);
         if (gone != null) branches.remove(gone);
         detached.remove(f);
+        used.remove(f);
+        if (activated == f) activated = null;
         Sync.forget(f);
       }
     });
     if (lead != null) Sync.copy(lead, f);
   }
 
-  /** Open project windows in tab order: by name, release branches last (the order of Agent Tabs). */
+  /** Marks the window as the most recently used one and shows the new order at once. */
+  private static void use(JFrame f) {
+    if (!frames.containsKey(f)) return;
+    used.put(f, ++uses);
+    if (Settings.recentFirst()) TabStrip.refreshAll();
+  }
+
+  /** Open project windows in the tab order of the settings. */
   static List<Map.Entry<JFrame, Project>> tabs() {
+    List<Map.Entry<JFrame, Project>> tabs = byName();
+    // stable sort: windows not used yet stay in name order, at the end
+    if (Settings.recentFirst()) tabs.sort(Comparator.comparing(e -> used.getOrDefault(e.getKey(), 0L), Comparator.reverseOrder()));
+    return tabs;
+  }
+
+  /** Open project windows by name, release branches last (the order of Agent Tabs). */
+  private static List<Map.Entry<JFrame, Project>> byName() {
     refreshBranches();
     List<Map.Entry<JFrame, Project>> active = new ArrayList<>(), release = new ArrayList<>();
     for (Map.Entry<JFrame, Project> e : frames.entrySet()) {
@@ -78,6 +116,7 @@ final class Stack {
     Project p = frames.get(target);
     if (p == null || p.isDisposed()) return;
     if (from != null && from != target) Sync.copy(from, target);
+    use(target); // before it is in front, so its strip does not reorder in view
     com.intellij.openapi.wm.IdeFocusManager.getInstance(p).requestFocus(target, true);
     target.toFront();
   }
@@ -114,9 +153,10 @@ final class Stack {
     restack();
   }
 
-  /** Next (+1) or previous (-1) tab after the given window, wrapping around. */
+  /** Next (+1) or previous (-1) tab after the given window, wrapping around. Always by name: in most recently used order
+   *  every step would reorder the tabs, and stepping would only go back and forth between two of them. */
   static void step(JFrame from, int delta) {
-    List<Map.Entry<JFrame, Project>> tabs = tabs();
+    List<Map.Entry<JFrame, Project>> tabs = byName();
     int i = -1;
     for (int k = 0; k < tabs.size(); k++) {
       if (tabs.get(k).getKey() == from) i = k;

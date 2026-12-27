@@ -67,6 +67,8 @@ fun registerCheck(name: String, mainClass: String, description: String) =
     }
 
 val labelTest = registerCheck("labelTest", "LabelTest", "Label parser check")
+val overflowTest = registerCheck("overflowTest", "OverflowTest", "Tab limit and popup rows check")
+val textsTest = registerCheck("textsTest", "TextsTest", "English and Chinese texts check")
 registerCheck("syncCheck", "SyncCheck", "Opens real windows and checks that they stay stacked")
 registerCheck("dragCheck", "DragCheck", "Opens real windows and moves the mouse to drag one")
 registerCheck("stackDemo", "StackDemo", "Two plain windows stacked by the plugin's sync code, to try by hand").configure {
@@ -74,6 +76,6 @@ registerCheck("stackDemo", "StackDemo", "Two plain windows stacked by the plugin
 }
 
 tasks.test {
-    dependsOn(labelTest)
+    dependsOn(labelTest, overflowTest, textsTest)
     failOnNoDiscoveredTests = false
 }

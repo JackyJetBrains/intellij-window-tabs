@@ -1,4 +1,4 @@
-package seunggabi.windowtabs;
+package jetbrains.project.tabs;
 
 import com.intellij.ide.util.PropertiesComponent;
 import com.intellij.openapi.actionSystem.ActionUpdateThread;
@@ -46,6 +46,7 @@ public final class Toggle extends DumbAwareToggleAction {
 
   @Override public void update(AnActionEvent e) {
     super.update(e);
+    Language.name(this, e.getPresentation());
     e.getPresentation().setEnabledAndVisible(active());
   }
 
@@ -61,6 +62,11 @@ public final class Toggle extends DumbAwareToggleAction {
 
     @Override public void setSelected(AnActionEvent e, boolean state) {
       setOnMac(state);
+    }
+
+    @Override public void update(AnActionEvent e) {
+      super.update(e);
+      Language.name(this, e.getPresentation());
     }
 
     @Override public ActionUpdateThread getActionUpdateThread() {

@@ -1,4 +1,4 @@
-package seunggabi.windowtabs;
+package jetbrains.project.tabs;
 
 import javax.swing.JFrame;
 import javax.swing.SwingUtilities;
