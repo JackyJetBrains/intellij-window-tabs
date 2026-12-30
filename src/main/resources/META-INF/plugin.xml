@@ -2,37 +2,22 @@
   <id>beansoft.project.tabs</id>
   <name>Project as Tabs</name>
   <vendor url="https://github.com/jetbrains">JetBrains</vendor>
-  <description><![CDATA[
-    Project windows as tabs on Windows and Linux, like merged window tabs on macOS
-    (<a href="https://youtrack.jetbrains.com/issue/IJPL-43733">IJPL-43733</a>).
-    <ul>
-      <li>Every project window sits at the same place and size. Move, resize, maximize or minimize one, and the others follow.</li>
-      <li>A tab strip in the main toolbar lists the open projects; click a tab to bring that project to the front in place.</li>
-      <li>Tabs are ordered by name, release branches last. With
-          <a href="https://plugins.jetbrains.com/plugin/37068-agent-tabs">Agent Tabs</a> they also show the branch and its agent state (⏳ ❓ ✓).</li>
-      <li>The macOS tab commands in the Window menu: Show Next / Previous Project Tab (Ctrl+Alt+Shift+] / [), Ctrl+Alt+1…9 for the tab with that number,
-          Move Tab to New Window, Merge All Project Windows. Middle-click a tab to close that project; right-click for more.</li>
-      <li>Window → Stack Project Windows turns the stacking off; the tab strip keeps working.</li>
-      <li>Does nothing on macOS, which has real window tabs (Window → Merge All Project Windows).</li>
-    </ul>
-    Each project is still its own window, so the taskbar shows one entry per project.
-  ]]></description>
-  <change-notes><![CDATA[0.3.0 — Ctrl+Alt+1…9 (Cmd+Option+1…9 on macOS) shows the tab with that number, and hovering a tab shows its shortcut; a close button on each tab; pill-shaped tabs with the project icon; Settings → Tools → Project Window Tabs: tab order (by name or most recently used first), max number of tabs (the others open from a … popup), max tab text length, project icon / text / tab number / close button on tabs, language; Chinese translation.<br>0.2.0 — macOS tab commands: Show Next / Previous Project Tab, Move Tab to New Window, Merge All Project Windows; middle-click or right-click a tab to close it.<br>0.1.2 — a project window that was not ready when the project opened now joins the stack; turning Stack Project Windows back on lines the windows up again.<br>0.1.1 — renamed to Project Window Tabs for the Marketplace.<br>0.1.0 — first release: stacked project windows that move, resize, maximize and minimize together; toolbar tab strip; Window → Stack Project Windows switch.]]></change-notes>
+  <!-- description and change-notes come from description.md and CHANGELOG.md, see build.gradle.kts -->
   <depends>com.intellij.modules.platform</depends>
   <extensions defaultExtensionNs="com.intellij">
     <postStartupActivity implementation="jetbrains.project.tabs.Join"/>
-    <applicationConfigurable parentId="tools" id="windowtabs.settings" displayName="Project Window Tabs"
+    <applicationConfigurable parentId="tools" id="windowtabs.settings" displayName="Project as Tabs"
                              instance="jetbrains.project.tabs.Settings"/>
   </extensions>
   <actions>
-    <action id="WindowTabs.Strip" class="jetbrains.project.tabs.TabStrip" text="Project Window Tabs">
+    <action id="WindowTabs.Strip" class="jetbrains.project.tabs.TabStrip" text="Project as Tabs">
       <add-to-group group-id="MainToolbarLeft" anchor="last"/>
     </action>
     <action id="WindowTabs.Stack" class="jetbrains.project.tabs.Toggle" text="Stack Project Windows"
             description="Keep every project window at the same place and size, like tabs">
       <add-to-group group-id="WindowMenu" anchor="first"/>
     </action>
-    <action id="WindowTabs.OnMac" class="jetbrains.project.tabs.Toggle$OnMac" text="Enable Project Window Tabs on macOS (Local Debugging)"
+    <action id="WindowTabs.OnMac" class="jetbrains.project.tabs.Toggle$OnMac" text="Enable Project as Tabs on macOS (Local Debugging)"
             description="Local debugging only: run the plugin on macOS, which has real window tabs and is otherwise left alone">
       <add-to-group group-id="WindowMenu" anchor="after" relative-to-action="WindowTabs.Stack"/>
     </action>

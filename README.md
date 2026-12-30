@@ -1,4 +1,6 @@
-# Project Window Tabs
+# Project as Tabs
+
+This is fork of [Project Window Tabs](https://plugins.jetbrains.com/plugin/37117-project-window-tabs).
 
 Project windows as tabs in JetBrains IDEs on **Windows and Linux**, like merged project window tabs on macOS.
 Requested in [IJPL-43733](https://youtrack.jetbrains.com/issue/IJPL-43733) ("Projects as tabs" in Linux and Windows).
@@ -7,8 +9,7 @@ Requested in [IJPL-43733](https://youtrack.jetbrains.com/issue/IJPL-43733) ("Pro
 
 - Every project window sits at the same place and size. Move, resize, maximize or minimize one and the others follow, so they behave like one window.
 - A tab strip in the main toolbar lists the open projects, like `1 agent-kakao` `2 shop-api`. Click a tab to bring that project to the front in place.
-- Tabs are ordered by name with release branches last. With [Agent Tabs](https://plugins.jetbrains.com/plugin/37068-agent-tabs) installed they also show the branch and its agent state (⏳ working, ❓ waiting for you, ✓ done), like `1 agent-kakao ✓ main`.
-- *Settings → Tools → Project Window Tabs* sets the tab order (by name or most recently used first) and the max number of tabs. Projects over the limit open from the `…` button, in a floating popup with as many rows as they need; the current project always keeps its tab.
+- *Settings → Tools → Project as Tabs* sets the tab order (by name or most recently used first) and the max number of tabs. Projects over the limit open from the `…` button, in a floating popup with as many rows as they need; the current project always keeps its tab.
 - The plugin is in English and Chinese. It follows the language of the IDE; the same settings page can fix it to either one.
 - Installing or removing the plugin needs an IDE restart.
 - The macOS tab commands, in the **Window** menu:
@@ -47,4 +48,4 @@ The version is `pluginVersion` in `gradle.properties`. CI builds against Intelli
 
 ## License
 
-MIT
+MIT, see [LICENSE](LICENSE).

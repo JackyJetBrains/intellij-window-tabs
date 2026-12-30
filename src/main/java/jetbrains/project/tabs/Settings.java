@@ -14,7 +14,7 @@ import javax.swing.JSpinner;
 import javax.swing.SpinnerNumberModel;
 import java.awt.BorderLayout;
 
-/** Settings → Tools → Project Window Tabs. */
+/** Settings → Tools → Project as Tabs. */
 public final class Settings implements Configurable {
   /** Longest tab text, in characters; 0 shows the whole text. */
   private static final String MAX_CHARS = "windowtabs.maxChars";
@@ -79,7 +79,7 @@ public final class Settings implements Configurable {
   }
 
   @Override public String getDisplayName() {
-    return "Project Window Tabs";
+    return "Project as Tabs";
   }
 
   @Override public JComponent createComponent() {

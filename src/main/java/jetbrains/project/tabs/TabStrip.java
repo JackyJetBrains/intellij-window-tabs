@@ -1,6 +1,9 @@
 package jetbrains.project.tabs;
 
+import com.intellij.icons.AllIcons;
+import com.intellij.ide.impl.ProjectUtil;
 import com.intellij.openapi.actionSystem.ActionManager;
+import com.intellij.openapi.actionSystem.ActionPlaces;
 import com.intellij.openapi.actionSystem.ActionUpdateThread;
 import com.intellij.openapi.actionSystem.AnAction;
 import com.intellij.openapi.actionSystem.AnActionEvent;
@@ -10,14 +13,18 @@ import com.intellij.openapi.keymap.KeymapUtil;
 import com.intellij.openapi.project.DumbAware;
 import com.intellij.ide.RecentProjectsManagerBase;
 import com.intellij.openapi.project.Project;
+import com.intellij.openapi.project.ProjectManager;
+import com.intellij.openapi.wm.WindowManager;
 import com.intellij.openapi.ui.popup.JBPopup;
 import com.intellij.openapi.ui.popup.JBPopupFactory;
 import com.intellij.openapi.ui.popup.JBPopupListener;
 import com.intellij.openapi.ui.popup.LightweightWindowEvent;
 import com.intellij.ui.JBColor;
+import com.intellij.ui.PopupHandler;
 import com.intellij.ui.ScrollPaneFactory;
 import com.intellij.ui.components.panels.HorizontalLayout;
 import com.intellij.ui.components.panels.VerticalLayout;
+import com.intellij.util.PlatformUtils;
 import com.intellij.util.ui.JBUI;
 
 import javax.swing.Icon;
@@ -30,6 +37,7 @@ import javax.swing.JScrollPane;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 import java.awt.Color;
+import java.awt.Component;
 import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
@@ -37,6 +45,8 @@ import java.awt.Point;
 import java.awt.Window;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -109,22 +119,88 @@ public final class TabStrip extends AnAction implements CustomComponentAction, D
         if (t.getKey() == own) current = i;
         labels.add(Label.of(t.getValue().getName(), t.getKey().getTitle()));
       }
+      // the Home button: in IntelliJ IDEA only, and not in the window of the home project itself
+      boolean home = PlatformUtils.isIntelliJ() && !isHome(own);
       int max = Settings.maxTabs();
       List<Object> next = new ArrayList<>(labels);
       for (Map.Entry<JFrame, Project> t : tabs) next.add(t.getKey()); // two projects can have the same label
       for (int i = 1; i <= Math.min(tabs.size(), 9); i++) next.add(shortcut(i)); // the keymap can change
       next.addAll(List.of(current, max, Settings.maxChars(), Settings.showIcon(), Settings.showText(), Settings.showNumber(), Settings.showClose(),
-                          Language.chosen()));
+                          Language.chosen(), home));
       if (next.equals(shown)) return;
       shown = next;
       removeAll();
+      if (home) add(home(own));
       if (tabs.size() > 1) {
         List<Integer> visible = Overflow.visible(tabs.size(), current, max);
         for (int i : visible) add(tab(i + 1, tabs.get(i), labels.get(i), own, i == current ? CURRENT : OTHER));
         if (visible.size() < tabs.size()) add(more(tabs, labels, visible, own));
       }
+      add(exit());
       revalidate();
       repaint();
+    }
+
+    /** The folder of the "IntelliJ IDEA Home" button: IdeaProjects/IdeaHome in the user's home folder. */
+    private static final Path HOME = Path.of(System.getProperty("user.home"), "IdeaProjects", "IdeaHome");
+
+    /** The "IntelliJ IDEA Home" button, in IntelliJ IDEA only: shows the IdeaHome project, opening it when it is not open. */
+    private JComponent home(Window own) {
+      PillButton b = button(AllIcons.Nodes.HomeFolder, Language.text("home.tooltip", HOME));
+      b.addActionListener(a -> {
+        for (Project p : ProjectManager.getInstance().getOpenProjects()) {
+          if (!isHome(p)) continue;
+          JFrame f = WindowManager.getInstance().getFrame(p);
+          // already open: its tab, or its own window when it was moved out of the stack
+          if (f != null && f != own) Stack.show(f, own instanceof JFrame from && !Stack.isDetached(f) ? from : null);
+          return;
+        }
+        try {
+          Files.createDirectories(HOME); // the first time there is no such folder yet
+        } catch (IOException e) {
+          return;
+        }
+        ProjectUtil.openOrImport(HOME, null, true);
+      });
+      return b;
+    }
+
+    /** Whether the project is the home project: by its folder, not its name. */
+    private static boolean isHome(Project p) {
+      String base = p.getBasePath();
+      try {
+        return base != null && Path.of(base).equals(HOME);
+      } catch (RuntimeException e) { // not a path of this file system
+        return false;
+      }
+    }
+
+    /** Whether the window shows the home project. */
+    private static boolean isHome(Window w) {
+      for (Project p : ProjectManager.getInstance().getOpenProjects()) {
+        if (isHome(p) && WindowManager.getInstance().getFrame(p) == w) return true;
+      }
+      return false;
+    }
+
+    /** The exit button: runs the IDE's own Exit action, so it asks and saves as File → Exit does. */
+    private JComponent exit() {
+      PillButton b = button(AllIcons.Actions.Exit, Language.text("exit.tooltip"));
+      b.addActionListener(a -> {
+        AnAction exit = ActionManager.getInstance().getAction("Exit");
+        if (exit != null) ActionManager.getInstance().tryToExecute(exit, null, this, ActionPlaces.MAIN_TOOLBAR, true);
+      });
+      return b;
+    }
+
+    /** A button of the strip that is not a tab: just an icon, with its name as the tooltip. */
+    private static PillButton button(Icon icon, String toolTip) {
+      PillButton b = new PillButton(null);
+      b.setIcon(icon);
+      b.setToolTipText(toolTip);
+      b.setColorState(OTHER);
+      b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+      return b;
     }
 
     /** The "…" button: opens a popup with the tabs over the limit, or closes it when it is open. */
@@ -218,17 +294,10 @@ public final class TabStrip extends AnAction implements CustomComponentAction, D
         l.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         l.addActionListener(a -> run(() -> Stack.show(target, own instanceof JFrame f ? f : null)));
       }
-      l.addMouseListener(new MouseAdapter() {
-        @Override public void mousePressed(MouseEvent e) { menu(e); }
-
-        @Override public void mouseReleased(MouseEvent e) {
-          menu(e);
-          // on release rather than click, so a middle-click that moves a pixel still closes
-          if (SwingUtilities.isMiddleMouseButton(e) && l.contains(e.getPoint())) run(() -> Stack.close(target));
-        }
-
-        private void menu(MouseEvent e) {
-          if (!e.isPopupTrigger()) return;
+      // A PopupHandler, not a plain mouse listener: the toolbar adds its own popup handler (the "Customize Toolbar…" menu)
+      // to every component in it that has none, and that menu would open on top of this one.
+      l.addMouseListener(new PopupHandler() {
+        @Override public void invokePopup(Component comp, int x, int y) {
           JPopupMenu m = new JPopupMenu();
           JMenuItem out = new JMenuItem(Language.text("action.detach"));
           out.addActionListener(a -> Stack.detach(target));
@@ -237,8 +306,14 @@ public final class TabStrip extends AnAction implements CustomComponentAction, D
           m.add(out);
           m.add(close);
           // on the strip, not the tab: the popup closes first, and a refresh can replace the tab
-          Point at = SwingUtilities.convertPoint(l, e.getPoint(), Strip.this);
+          Point at = SwingUtilities.convertPoint(comp, x, y, Strip.this);
           run(() -> { if (isShowing()) m.show(Strip.this, at.x, at.y); });
+        }
+      });
+      l.addMouseListener(new MouseAdapter() {
+        @Override public void mouseReleased(MouseEvent e) {
+          // on release rather than click, so a middle-click that moves a pixel still closes
+          if (SwingUtilities.isMiddleMouseButton(e) && l.contains(e.getPoint())) run(() -> Stack.close(target));
         }
       });
       return l;

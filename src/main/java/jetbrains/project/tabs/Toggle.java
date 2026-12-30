@@ -66,6 +66,7 @@ public final class Toggle extends DumbAwareToggleAction {
 
     @Override public void update(AnActionEvent e) {
       super.update(e);
+      e.getPresentation().setEnabledAndVisible(SystemInfo.isMac);
       Language.name(this, e.getPresentation());
     }
 

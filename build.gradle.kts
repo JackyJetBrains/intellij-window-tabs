@@ -1,3 +1,15 @@
+import org.commonmark.parser.Parser
+import org.commonmark.renderer.html.HtmlRenderer
+
+buildscript {
+    repositories {
+        mavenCentral()
+    }
+    dependencies {
+        classpath("org.commonmark:commonmark:0.22.0") // renders description.md and CHANGELOG.md
+    }
+}
+
 plugins {
     id("java")
     id("org.jetbrains.intellij.platform") version "2.20.1"
@@ -25,9 +37,17 @@ dependencies {
     }
 }
 
+// A Markdown file of the project root as HTML, for plugin.xml
+fun markdownAsHtml(fileName: String): Provider<String> =
+    providers.fileContents(layout.projectDirectory.file(fileName)).asText.map { text ->
+        HtmlRenderer.builder().build().render(Parser.builder().build().parse(text)).trim()
+    }
+
 intellijPlatform {
     pluginConfiguration {
         version = providers.gradleProperty("pluginVersion")
+        description = markdownAsHtml("description.md")
+        changeNotes = markdownAsHtml("CHANGELOG.md")
         ideaVersion {
             sinceBuild = providers.gradleProperty("pluginSinceBuild")
             untilBuild = provider { null }
@@ -62,7 +82,7 @@ fun registerCheck(name: String, mainClass: String, description: String) =
         group = "verification"
         this.description = description
         classpath = checkClasspath
-        this.mainClass = "seunggabi.windowtabs.$mainClass"
+        this.mainClass = "jetbrains.project.tabs.$mainClass"
         javaLauncher = javaToolchains.launcherFor(java.toolchain)
     }
 
