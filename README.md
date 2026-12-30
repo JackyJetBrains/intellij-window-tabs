@@ -29,7 +29,7 @@ Requested in [IJPL-43733](https://youtrack.jetbrains.com/issue/IJPL-43733) ("Pro
 
 ## Install
 
-[JetBrains Marketplace](https://plugins.jetbrains.com/plugin/37117-project-window-tabs) (public after JetBrains review), or download the zip from [Releases](https://github.com/seunggabi/jetbrains-window-tabs/releases/latest) and use *Settings → Plugins → ⚙ → Install Plugin from Disk*. IDE 2026.3 or later.
+[JetBrains Marketplace](https://plugins.jetbrains.com/plugin/37988-project-as-tabs) (public after JetBrains review), or download the zip from [Versions](https://plugins.jetbrains.com/plugin/37988-project-as-tabs/versions) and use *Settings → Plugins → ⚙ → Install Plugin from Disk*. IDE 2026.3 or later.
 
 ## Build
 
