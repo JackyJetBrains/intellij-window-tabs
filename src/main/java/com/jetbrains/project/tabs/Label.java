@@ -1,4 +1,4 @@
-package jetbrains.project.tabs;
+package com.jetbrains.project.tabs;
 
 /** Tab text: the project name, plus the agent state and branch when Agent Tabs put them at the end of the window title. */
 final class Label {

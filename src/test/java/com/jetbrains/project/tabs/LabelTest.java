@@ -1,4 +1,4 @@
-package jetbrains.project.tabs;
+package com.jetbrains.project.tabs;
 
 public final class LabelTest {
   public static void main(String[] args) {

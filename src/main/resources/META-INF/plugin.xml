@@ -1,67 +1,67 @@
 <idea-plugin require-restart="true">
-  <id>beansoft.project.tabs</id>
+  <id>jetbrains.project.tabs</id>
   <name>Project as Tabs</name>
   <vendor url="https://github.com/jetbrains">JetBrains</vendor>
   <!-- description and change-notes come from description.md and CHANGELOG.md, see build.gradle.kts -->
   <depends>com.intellij.modules.platform</depends>
   <extensions defaultExtensionNs="com.intellij">
-    <postStartupActivity implementation="jetbrains.project.tabs.Join"/>
+    <postStartupActivity implementation="com.jetbrains.project.tabs.Join"/>
     <applicationConfigurable parentId="tools" id="windowtabs.settings" displayName="Project as Tabs"
-                             instance="jetbrains.project.tabs.Settings"/>
+                             instance="com.jetbrains.project.tabs.Settings"/>
   </extensions>
   <actions>
-    <action id="WindowTabs.Strip" class="jetbrains.project.tabs.TabStrip" text="Project as Tabs">
+    <action id="WindowTabs.Strip" class="com.jetbrains.project.tabs.TabStrip" text="Project as Tabs">
       <add-to-group group-id="MainToolbarLeft" anchor="last"/>
     </action>
-    <action id="WindowTabs.Stack" class="jetbrains.project.tabs.Toggle" text="Stack Project Windows"
+    <action id="WindowTabs.Stack" class="com.jetbrains.project.tabs.Toggle" text="Stack Project Windows"
             description="Keep every project window at the same place and size, like tabs">
       <add-to-group group-id="WindowMenu" anchor="first"/>
     </action>
-    <action id="WindowTabs.OnMac" class="jetbrains.project.tabs.Toggle$OnMac" text="Enable Project as Tabs on macOS (Local Debugging)"
+    <action id="WindowTabs.OnMac" class="com.jetbrains.project.tabs.Toggle$OnMac" text="Enable Project as Tabs on macOS (Local Debugging)"
             description="Local debugging only: run the plugin on macOS, which has real window tabs and is otherwise left alone">
       <add-to-group group-id="WindowMenu" anchor="after" relative-to-action="WindowTabs.Stack"/>
     </action>
     <group id="WindowTabs.Menu">
       <add-to-group group-id="WindowMenu" anchor="after" relative-to-action="WindowTabs.Stack"/>
       <separator/>
-      <action id="WindowTabs.Next" class="jetbrains.project.tabs.TabActions$Next" text="Show Next Project Tab">
+      <action id="WindowTabs.Next" class="com.jetbrains.project.tabs.TabActions$Next" text="Show Next Project Tab">
         <keyboard-shortcut keymap="$default" first-keystroke="ctrl alt shift CLOSE_BRACKET"/>
       </action>
-      <action id="WindowTabs.Previous" class="jetbrains.project.tabs.TabActions$Previous" text="Show Previous Project Tab">
+      <action id="WindowTabs.Previous" class="com.jetbrains.project.tabs.TabActions$Previous" text="Show Previous Project Tab">
         <keyboard-shortcut keymap="$default" first-keystroke="ctrl alt shift OPEN_BRACKET"/>
       </action>
-      <action id="WindowTabs.MoveToNewWindow" class="jetbrains.project.tabs.TabActions$MoveToNewWindow" text="Move Tab to New Window"
+      <action id="WindowTabs.MoveToNewWindow" class="com.jetbrains.project.tabs.TabActions$MoveToNewWindow" text="Move Tab to New Window"
               description="Take this project window out of the stack, so it keeps its own place and size"/>
-      <action id="WindowTabs.MergeAll" class="jetbrains.project.tabs.TabActions$MergeAll" text="Merge All Project Windows"
+      <action id="WindowTabs.MergeAll" class="com.jetbrains.project.tabs.TabActions$MergeAll" text="Merge All Project Windows"
               description="Put every project window back into the stack"/>
       <separator/>
     </group>
     <!-- Ctrl+Alt+<n> (Cmd+Option+<n> in the macOS keymaps, which turn ctrl into meta); not in a menu, in Keymap under Plugins -->
-    <action id="WindowTabs.Tab1" class="jetbrains.project.tabs.TabActions$ShowTab" text="Show Project Tab 1">
+    <action id="WindowTabs.Tab1" class="com.jetbrains.project.tabs.TabActions$ShowTab" text="Show Project Tab 1">
       <keyboard-shortcut keymap="$default" first-keystroke="ctrl alt 1"/>
     </action>
-    <action id="WindowTabs.Tab2" class="jetbrains.project.tabs.TabActions$ShowTab" text="Show Project Tab 2">
+    <action id="WindowTabs.Tab2" class="com.jetbrains.project.tabs.TabActions$ShowTab" text="Show Project Tab 2">
       <keyboard-shortcut keymap="$default" first-keystroke="ctrl alt 2"/>
     </action>
-    <action id="WindowTabs.Tab3" class="jetbrains.project.tabs.TabActions$ShowTab" text="Show Project Tab 3">
+    <action id="WindowTabs.Tab3" class="com.jetbrains.project.tabs.TabActions$ShowTab" text="Show Project Tab 3">
       <keyboard-shortcut keymap="$default" first-keystroke="ctrl alt 3"/>
     </action>
-    <action id="WindowTabs.Tab4" class="jetbrains.project.tabs.TabActions$ShowTab" text="Show Project Tab 4">
+    <action id="WindowTabs.Tab4" class="com.jetbrains.project.tabs.TabActions$ShowTab" text="Show Project Tab 4">
       <keyboard-shortcut keymap="$default" first-keystroke="ctrl alt 4"/>
     </action>
-    <action id="WindowTabs.Tab5" class="jetbrains.project.tabs.TabActions$ShowTab" text="Show Project Tab 5">
+    <action id="WindowTabs.Tab5" class="com.jetbrains.project.tabs.TabActions$ShowTab" text="Show Project Tab 5">
       <keyboard-shortcut keymap="$default" first-keystroke="ctrl alt 5"/>
     </action>
-    <action id="WindowTabs.Tab6" class="jetbrains.project.tabs.TabActions$ShowTab" text="Show Project Tab 6">
+    <action id="WindowTabs.Tab6" class="com.jetbrains.project.tabs.TabActions$ShowTab" text="Show Project Tab 6">
       <keyboard-shortcut keymap="$default" first-keystroke="ctrl alt 6"/>
     </action>
-    <action id="WindowTabs.Tab7" class="jetbrains.project.tabs.TabActions$ShowTab" text="Show Project Tab 7">
+    <action id="WindowTabs.Tab7" class="com.jetbrains.project.tabs.TabActions$ShowTab" text="Show Project Tab 7">
       <keyboard-shortcut keymap="$default" first-keystroke="ctrl alt 7"/>
     </action>
-    <action id="WindowTabs.Tab8" class="jetbrains.project.tabs.TabActions$ShowTab" text="Show Project Tab 8">
+    <action id="WindowTabs.Tab8" class="com.jetbrains.project.tabs.TabActions$ShowTab" text="Show Project Tab 8">
       <keyboard-shortcut keymap="$default" first-keystroke="ctrl alt 8"/>
     </action>
-    <action id="WindowTabs.Tab9" class="jetbrains.project.tabs.TabActions$ShowTab" text="Show Project Tab 9">
+    <action id="WindowTabs.Tab9" class="com.jetbrains.project.tabs.TabActions$ShowTab" text="Show Project Tab 9">
       <keyboard-shortcut keymap="$default" first-keystroke="ctrl alt 9"/>
     </action>
   </actions>

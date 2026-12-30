@@ -1,4 +1,4 @@
-package jetbrains.project.tabs;
+package com.jetbrains.project.tabs;
 
 import javax.swing.JFrame;
 import javax.swing.JLabel;

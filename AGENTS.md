@@ -2,7 +2,7 @@
 
 This file provides guidance to Codex (Codex.ai/code) when working with code in this repository.
 
-IntelliJ Platform plugin "Project as Tabs" (`beansoft.project.tabs`): on Windows and Linux it stacks every project window at the same place, size and state, and puts a tab strip in the main toolbar, imitating macOS merged window tabs. On macOS it does nothing.
+IntelliJ Platform plugin "Project as Tabs" (`jetbrains.project.tabs`): on Windows and Linux it stacks every project window at the same place, size and state, and puts a tab strip in the main toolbar, imitating macOS merged window tabs. On macOS it does nothing.
 
 ## Build
 

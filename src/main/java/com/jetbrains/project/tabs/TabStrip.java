@@ -1,4 +1,4 @@
-package jetbrains.project.tabs;
+package com.jetbrains.project.tabs;
 
 import com.intellij.icons.AllIcons;
 import com.intellij.ide.impl.ProjectUtil;

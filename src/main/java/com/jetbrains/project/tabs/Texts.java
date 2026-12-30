@@ -1,4 +1,4 @@
-package jetbrains.project.tabs;
+package com.jetbrains.project.tabs;
 
 import java.text.MessageFormat;
 import java.util.Locale;
