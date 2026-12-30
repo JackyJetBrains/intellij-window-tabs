@@ -9,6 +9,7 @@ import com.intellij.openapi.actionSystem.AnAction;
 import com.intellij.openapi.actionSystem.AnActionEvent;
 import com.intellij.openapi.actionSystem.Presentation;
 import com.intellij.openapi.actionSystem.ex.CustomComponentAction;
+import com.intellij.openapi.application.ApplicationInfo;
 import com.intellij.openapi.keymap.KeymapUtil;
 import com.intellij.openapi.project.DumbAware;
 import com.intellij.ide.RecentProjectsManagerBase;
@@ -24,7 +25,7 @@ import com.intellij.ui.PopupHandler;
 import com.intellij.ui.ScrollPaneFactory;
 import com.intellij.ui.components.panels.HorizontalLayout;
 import com.intellij.ui.components.panels.VerticalLayout;
-import com.intellij.util.PlatformUtils;
+import com.intellij.ui.scale.JBUIScale;
 import com.intellij.util.ui.JBUI;
 
 import javax.swing.Icon;
@@ -91,7 +92,7 @@ public final class TabStrip extends AnAction implements CustomComponentAction, D
     private long popupClosed;
 
     Strip() {
-      super(new FlowLayout(FlowLayout.LEFT, JBUI.scale(2), 0));
+      super(new FlowLayout(FlowLayout.LEFT, JBUIScale.scale(2), 0));
       setOpaque(false);
     }
 
@@ -120,7 +121,7 @@ public final class TabStrip extends AnAction implements CustomComponentAction, D
         labels.add(Label.of(t.getValue().getName(), t.getKey().getTitle()));
       }
       // the Home button: in IntelliJ IDEA only, and not in the window of the home project itself
-      boolean home = PlatformUtils.isIntelliJ() && !isHome(own);
+      boolean home = isIdea() && !isHome(own);
       int max = Settings.maxTabs();
       List<Object> next = new ArrayList<>(labels);
       for (Map.Entry<JFrame, Project> t : tabs) next.add(t.getKey()); // two projects can have the same label
@@ -163,6 +164,13 @@ public final class TabStrip extends AnAction implements CustomComponentAction, D
         ProjectUtil.openOrImport(HOME, null, true);
       });
       return b;
+    }
+
+    /** Whether the IDE is IntelliJ IDEA (Ultimate, Community or Edu), by the product code of its build number.
+     *  Not PlatformUtils.isIntelliJ(), which is internal API. */
+    private static boolean isIdea() {
+      String code = ApplicationInfo.getInstance().getBuild().getProductCode();
+      return "IU".equals(code) || "IC".equals(code) || "IE".equals(code);
     }
 
     /** Whether the project is the home project: by its folder, not its name. */
@@ -233,8 +241,8 @@ public final class TabStrip extends AnAction implements CustomComponentAction, D
         items.add(item);
         widths.add(item.getPreferredSize().width);
       }
-      int gap = JBUI.scale(4);
-      int maxWidth = Math.min(JBUI.scale(700), own == null ? Integer.MAX_VALUE : own.getWidth() * 2 / 3);
+      int gap = JBUIScale.scale(4);
+      int maxWidth = Math.min(JBUIScale.scale(700), own == null ? Integer.MAX_VALUE : own.getWidth() * 2 / 3);
       JPanel content = new JPanel(new VerticalLayout(gap));
       content.setOpaque(false);
       content.setBorder(JBUI.Borders.empty(8));
@@ -246,7 +254,7 @@ public final class TabStrip extends AnAction implements CustomComponentAction, D
       }
       JScrollPane scroll = ScrollPaneFactory.createScrollPane(content, true);
       Dimension size = content.getPreferredSize();
-      int maxHeight = own == null ? size.height : Math.max(JBUI.scale(100), own.getHeight() * 2 / 3);
+      int maxHeight = own == null ? size.height : Math.max(JBUIScale.scale(100), own.getHeight() * 2 / 3);
       if (size.height > maxHeight) {
         scroll.setPreferredSize(new Dimension(size.width + scroll.getVerticalScrollBar().getPreferredSize().width, maxHeight));
       }

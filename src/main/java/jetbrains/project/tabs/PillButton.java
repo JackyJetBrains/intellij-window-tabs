@@ -2,7 +2,7 @@ package jetbrains.project.tabs;
 
 import com.intellij.icons.AllIcons;
 import com.intellij.ide.ui.UISettings;
-import com.intellij.openapi.util.SystemInfo;
+import com.intellij.util.system.OS;
 import com.intellij.ui.JBColor;
 import com.intellij.ui.scale.JBUIScale;
 import com.intellij.util.ui.JBFont;
@@ -45,7 +45,7 @@ public class PillButton extends JComponent {
   private static final int CLOSE_GAP = 4;
   private static final int CLOSE_RIGHT = 8;
   /** MacUIUtil.USE_QUARTZ, which is not exported to plugins. */
-  private static final boolean USE_QUARTZ = SystemInfo.isMac && Boolean.getBoolean("apple.awt.graphics.UseQuartz");
+  private static final boolean USE_QUARTZ = OS.CURRENT == OS.macOS && Boolean.getBoolean("apple.awt.graphics.UseQuartz");
 
   private static final Color DISABLED_FOREGROUND = JBUI.CurrentTheme.Label.disabledForeground();
   private static final Color DISABLED_BORDER_COLOR = JBUI.CurrentTheme.Button.disabledOutlineColor();
@@ -153,12 +153,12 @@ public class PillButton extends JComponent {
 
   /** Left edge of the close button. */
   private int closeX() {
-    return getWidth() - JBUI.scale(CLOSE_RIGHT) - closeIcon(false).getIconWidth();
+    return getWidth() - JBUIScale.scale(CLOSE_RIGHT) - closeIcon(false).getIconWidth();
   }
 
   /** Whether the point is on the close button: its icon and the gap around it, the full height. */
   private boolean inClose(int x, int y) {
-    return x >= closeX() - JBUI.scale(CLOSE_GAP) && x < getWidth() && y >= 0 && y < getHeight();
+    return x >= closeX() - JBUIScale.scale(CLOSE_GAP) && x < getWidth() && y >= 0 && y < getHeight();
   }
 
   public String getText() {
@@ -255,10 +255,10 @@ public class PillButton extends JComponent {
       }
 
       Insets insets = JBUI.insets(TEXT_GAPS.getUnscaled());
-      int iconWidth = icon == null ? 0 : icon.getIconWidth() + JBUI.scale(ICON_GAP);
+      int iconWidth = icon == null ? 0 : icon.getIconWidth() + JBUIScale.scale(ICON_GAP);
       int textWidth = text == null ? 0 : getFontMetrics(getFont()).stringWidth(text);
       // the close button takes the right end; icon and text share the rest
-      int contentWidth = onClose == null ? rect.width : closeX() - JBUI.scale(CLOSE_GAP) + insets.right;
+      int contentWidth = onClose == null ? rect.width : closeX() - JBUIScale.scale(CLOSE_GAP) + insets.right;
       if (onClose != null) {
         Icon close = closeIcon(closeHovered);
         close.paintIcon(this, g2, closeX(), (rect.height - close.getIconHeight()) / 2);
@@ -291,21 +291,21 @@ public class PillButton extends JComponent {
     Insets insets = JBUI.insets(TEXT_GAPS.getUnscaled());
     int w = d.width, h = d.height;
     if (icon != null) {
-      w += icon.getIconWidth() + JBUI.scale(ICON_GAP);
+      w += icon.getIconWidth() + JBUIScale.scale(ICON_GAP);
       h = Math.max(h, icon.getIconHeight());
     }
     int right = insets.right;
     if (onClose != null) {
       Icon close = closeIcon(false);
       // the close button replaces the right gap with its own, smaller one
-      right = JBUI.scale(CLOSE_GAP) + close.getIconWidth() + JBUI.scale(CLOSE_RIGHT);
+      right = JBUIScale.scale(CLOSE_GAP) + close.getIconWidth() + JBUIScale.scale(CLOSE_RIGHT);
       h = Math.max(h, close.getIconHeight());
     }
     return new Dimension(w + insets.left + right, h + insets.top + insets.bottom);
   }
 
   private Dimension getTextDimension() {
-    if (getFont() == null) return new Dimension(0, JBUI.scale(DEFAULT_FONT_SIZE));
+    if (getFont() == null) return new Dimension(0, JBUIScale.scale(DEFAULT_FONT_SIZE));
     FontMetrics fm = getFontMetrics(getFont());
     int width = 0;
     for (String s : prototypeTexts) width = Math.max(width, fm.stringWidth(s));

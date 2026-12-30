@@ -4,7 +4,7 @@ import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.application.ModalityState;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.project.ProjectManager;
-import com.intellij.util.ui.JBUI;
+import com.intellij.ui.scale.JBUIScale;
 
 import javax.swing.JFrame;
 import java.awt.Frame;
@@ -70,6 +70,9 @@ final class Stack {
       }
 
       @Override public void windowClosed(WindowEvent e) {
+        // Not closed for good: entering or leaving full screen on Windows, the IDE disposes the frame and shows it again
+        // at once, to change its decorations. By the time this event arrives the frame is back, or still marked as such.
+        if (f.isDisplayable() || Boolean.TRUE.equals(f.getRootPane().getClientProperty("dispose.temporary"))) return;
         Project gone = frames.remove(f);
         if (gone != null) branches.remove(gone);
         detached.remove(f);
@@ -143,7 +146,7 @@ final class Stack {
     if (!frames.containsKey(f) || isDetached(f) || tabs().size() < 2) return;
     detached.add(f); // first, so Sync ignores the events of the changes below
     if (f.getExtendedState() != Frame.NORMAL) f.setExtendedState(Frame.NORMAL);
-    f.setLocation(f.getX() + JBUI.scale(40), f.getY() + JBUI.scale(40));
+    f.setLocation(f.getX() + JBUIScale.scale(40), f.getY() + JBUIScale.scale(40));
     f.toFront();
   }
 

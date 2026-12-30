@@ -25,7 +25,7 @@ jobs:
           git rev-parse -q --verify "refs/tags/v$v" >/dev/null || git tag "v$v"
           git push origin "v$v"
           gh release create "v$v" "build/distributions/window-tabs-$v.zip" --title "v$v" --latest \
-            --notes "$(sed -n 's:.*<change-notes><!\[CDATA\[\(.*\)\]\]></change-notes>.*:\1:p' src/main/resources/META-INF/plugin.xml | sed 's:<br>:\n:g' | head -1)"
+            --notes "$(awk '/^## /{ if (n++) exit; next } n' CHANGELOG.md)"
           echo "new=$v" >> "$GITHUB_ENV"
       # runs once repo variable MARKETPLACE_PLUGIN_ID and secret JETBRAINS_MARKETPLACE_TOKEN are set
       - name: Publish to JetBrains Marketplace

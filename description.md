@@ -1,6 +1,8 @@
-Project windows as tabs on Windows and Linux, like merged window tabs on macOS
+Project as tabs on Windows and Linux, like merged window tabs on macOS
 ([IJPL-43733](https://youtrack.jetbrains.com/issue/IJPL-43733)).
+This is fork of [Project Window Tabs](https://plugins.jetbrains.com/plugin/37117-project-window-tabs).
 
+- Supports full screen mode.
 - Every project window sits at the same place and size. Move, resize, maximize or minimize one, and the others follow.
 - A tab strip in the main toolbar lists the open projects; click a tab to bring that project to the front in place.
 - Close a project with the × on its tab or a middle-click; right-click a tab for *Move Tab to New Window* and *Close Tab*.

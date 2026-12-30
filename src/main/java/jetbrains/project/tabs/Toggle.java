@@ -6,7 +6,7 @@ import com.intellij.openapi.actionSystem.AnActionEvent;
 import com.intellij.openapi.project.DumbAwareToggleAction;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.project.ProjectManager;
-import com.intellij.openapi.util.SystemInfo;
+import com.intellij.util.system.OS;
 
 /** Window → Stack Project Windows: keep every project window at the same place and size (on by default). */
 public final class Toggle extends DumbAwareToggleAction {
@@ -20,7 +20,7 @@ public final class Toggle extends DumbAwareToggleAction {
 
   /** Whether the plugin does anything on this machine: always off on macOS unless enabled for debugging. */
   static boolean active() {
-    return !SystemInfo.isMac || onMac();
+    return OS.CURRENT != OS.macOS || onMac();
   }
 
   static boolean onMac() {
@@ -66,7 +66,7 @@ public final class Toggle extends DumbAwareToggleAction {
 
     @Override public void update(AnActionEvent e) {
       super.update(e);
-      e.getPresentation().setEnabledAndVisible(SystemInfo.isMac);
+      e.getPresentation().setEnabledAndVisible(OS.CURRENT == OS.macOS);
       Language.name(this, e.getPresentation());
     }
 
